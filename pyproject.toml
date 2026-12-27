@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opportunity-integrity-engine"
+version = "1.0.0"
+description = "Audit job and opportunity listings for trust and quality problems, with transparent scoring and a ranked apply queue."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Pratiksha Thakur" }]
+
+[project.scripts]
+opportunity-integrity = "opportunity_integrity.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
