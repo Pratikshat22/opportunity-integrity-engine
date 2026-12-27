@@ -101,7 +101,7 @@ are personal. Rules first; if application outcomes get tracked, a model
 could later learn which flags actually predict responses.
 
 **How do you know the numbers are right?**
-27 unit tests, including regression tests for the three parsing traps
+36 Python tests plus 13 Node web tests, including regression tests for the three parsing traps
 found by spot-checking real output. Every percentage carries its
 denominator. The committed reports reproduce exactly from the inputs
 with one command. And the README states what the numbers cannot prove.
@@ -155,3 +155,34 @@ these before you are asked; it reads as maturity.
    or the weekly diff, implement it, add tests, and commit it. Being
    able to say "this part I added after the first version" is the
    strongest ownership signal there is.
+
+## Defending the web product
+
+The product layer is `docs/index.html` plus `docs/scoring.js`. Explain it
+as the same audit method made usable by other people:
+
+- **User problem:** candidates and career teams cannot tell, at a glance,
+  which saved listings are live, legitimate, eligible, paid enough and
+  referral-ready. The product answers Apply, Verify first or Skip with
+  reasons, instead of returning another undifferentiated job list.
+- **Inputs:** paste one listing, upload/paste a CSV pipeline, or run the
+  sample. Preferences are configurable: salary floor, location order,
+  experience, degree keywords and graduation date.
+- **Privacy architecture:** `scoring.js` is pure functions with no network
+  calls and no storage. Listings never leave the browser tab. That is a
+  deliberate trust choice for personal job-search data.
+- **Explainability:** the browser core mirrors the Python deduction table.
+  Every flag shows points deducted and why; hard blockers force Skip.
+- **Outputs:** ranked queue, detail view, referral checklist, next actions,
+  and CSV/JSON/Markdown exports generated locally as downloads.
+- **Testing:** 13 Node tests cover fee traps and exemptions, expiry,
+  salary parsing traps, duplicates, configurable location, CSV quoting,
+  paste parsing and exports. Python guard tests check the static product
+  has no external assets, tracking or storage and keeps accessibility
+  basics. The Python engine suite brings the total to 36 Python tests.
+- **Honest limits:** no live page fetching, no genuineness guarantee, no
+  ML and no claimed users or revenue. The business model is a hypothesis
+  to validate with universities, coaches and referral communities.
+- **CEO line:** "Job boards optimise listing volume. We optimise candidate
+  trust and time: every listing gets an auditable verdict before a human
+  spends effort on it."

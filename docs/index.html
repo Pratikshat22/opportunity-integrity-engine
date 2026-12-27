@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Audit job listings for fee traps, expiry, missing Job IDs, salary opacity, eligibility stretch and referral readiness. Private, client-side, no login.">
+<title>Opportunity Integrity Engine — Should you apply?</title>
+<style>
+:root{
+  --ink:#10243e; --muted:#5b6b82; --line:#dbe4ef; --bg:#f4f7fb; --card:#fff;
+  --navy:#0b1f3a; --teal:#0e7c7b; --teal-dark:#095e5d; --amber:#b45309;
+  --red:#b42318; --green:#067647; --green-bg:#dcfae6; --amber-bg:#fef0c7;
+  --red-bg:#fee4e2; --blue-bg:#e0eaff; --radius:18px;
+  --shadow:0 18px 45px rgba(16,36,62,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+a{color:var(--teal-dark)}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+.wrap{width:min(1180px,calc(100% - 32px));margin:0 auto}
+header{background:linear-gradient(135deg,#08182f,#0b3556 58%,#0e7c7b);color:#fff;padding:22px 0 54px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:850;letter-spacing:-.02em;font-size:1.05rem}
+.brand span{color:#7dd3d8}
+.navlinks{display:flex;gap:18px;flex-wrap:wrap}
+.navlinks a{color:#e6f2ff;text-decoration:none;font-weight:650}
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:34px;align-items:center;padding-top:48px}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:850;color:#7dd3d8}
+h1{font-size:clamp(2.35rem,6vw,4.6rem);line-height:.98;letter-spacing:-.045em;margin:12px 0 18px}
+.hero p{font-size:1.12rem;color:#dbeafe;max-width:720px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{appearance:none;border:0;border-radius:999px;padding:12px 19px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:.98rem}
+.btn-primary{background:#f59e0b;color:#231303}
+.btn-primary:hover{background:#fbbf24}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover{background:var(--teal-dark)}
+.btn-light{background:#eef4fb;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.case{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:var(--radius);padding:24px;backdrop-filter:blur(8px)}
+.case h2{margin:0 0 6px;font-size:1rem}
+.case p{font-size:.94rem;margin:0 0 16px}
+.case-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.case-grid div{background:rgba(255,255,255,.1);border-radius:14px;padding:14px}
+.case-grid strong{display:block;font-size:1.55rem;line-height:1}
+.case-grid span{color:#dbeafe;font-size:.86rem}
+main{padding:34px 0 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 28px rgba(16,36,62,.06);padding:26px}
+.tool-grid{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
+h2.section{font-size:clamp(1.7rem,3vw,2.4rem);letter-spacing:-.035em;margin:0 0 8px}
+.lede{color:var(--muted);max-width:820px;margin:0 0 22px}
+label{font-weight:750;display:block;margin:15px 0 6px}
+.hint{color:var(--muted);font-size:.88rem;margin-top:4px}
+input,select,textarea{width:100%;border:1px solid #b9c7d8;border-radius:12px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:190px;resize:vertical}
+textarea.csv{min-height:150px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+.tab{border:1px solid var(--line);background:#eef4fb;border-radius:999px;padding:9px 15px;font-weight:800;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--navy);color:#fff}
+.panel{display:none}.panel.active{display:block}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.privacy{display:flex;gap:12px;background:#ecfdf5;border:1px solid #a6f4c5;border-radius:14px;padding:14px;margin-top:18px}
+.privacy strong{color:var(--green)}
+.summary{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:22px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi strong{display:block;font-size:1.7rem;line-height:1}
+.kpi span{color:var(--muted);font-size:.86rem}
+.results-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,.85fr);gap:22px;align-items:start}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .search{flex:1;min-width:190px}
+.filter{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-weight:750;cursor:pointer}
+.filter[aria-pressed="true"]{background:var(--navy);color:#fff}
+.queue{display:grid;gap:12px}
+.job{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;cursor:pointer;display:grid;grid-template-columns:64px 1fr auto;gap:15px;align-items:center}
+.job:hover{border-color:#8fb8d8}
+.job.selected{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,124,123,.15)}
+.score{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.15rem;background:var(--blue-bg)}
+.score.apply{background:var(--green-bg);color:var(--green)}
+.score.verify{background:var(--amber-bg);color:var(--amber)}
+.score.skip{background:var(--red-bg);color:var(--red)}
+.job h3{margin:0;font-size:1.03rem}
+.job p{margin:3px 0;color:var(--muted);font-size:.92rem}
+.badge{display:inline-block;border-radius:999px;padding:4px 10px;font-size:.8rem;font-weight:850;white-space:nowrap}
+.badge.apply{background:var(--green-bg);color:var(--green)}
+.badge.verify{background:var(--amber-bg);color:var(--amber)}
+.badge.skip{background:var(--red-bg);color:var(--red)}
+.detail{position:sticky;top:18px}
+.detail h3{margin:0 0 4px;font-size:1.35rem;letter-spacing:-.02em}
+.detail .sub{color:var(--muted);margin:0 0 14px}
+.meter{height:12px;background:#e6edf5;border-radius:999px;overflow:hidden;margin:10px 0 16px}
+.meter div{height:100%;background:linear-gradient(90deg,var(--red),#f59e0b,var(--teal))}
+.flag{border-left:4px solid #f59e0b;background:#fffbeb;border-radius:0 12px 12px 0;padding:11px 13px;margin:10px 0}
+.flag.hard{border-color:var(--red);background:#fff1f0}
+.flag strong{display:block}
+.flag span{color:var(--muted);font-size:.92rem}
+.checklist{list-style:none;padding:0;margin:12px 0}
+.checklist li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.checklist input{width:auto;margin-top:4px}
+.checklist small{display:block;color:var(--muted)}
+.empty{padding:34px;text-align:center;color:var(--muted)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.three .card{padding:22px}
+.three h3{margin-top:0}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
+th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#eef4fb}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:10px 0}
+summary{font-weight:850;cursor:pointer}
+footer{background:var(--navy);color:#dbeafe;padding:34px 0}
+footer strong{color:#fff}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:900px){
+  .hero,.tool-grid,.results-grid{grid-template-columns:1fr}
+  .summary{grid-template-columns:repeat(3,1fr)}
+  .three{grid-template-columns:1fr}
+  .detail{position:static}
+}
+@media(max-width:560px){
+  .wrap{width:calc(100% - 22px)}
+  .card{padding:19px}
+  .summary{grid-template-columns:repeat(2,1fr)}
+  .job{grid-template-columns:54px 1fr}
+  .job .badge{grid-column:2;justify-self:start}
+  .score{width:52px;height:52px}
+  .case-grid{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav aria-label="Main">
+      <div class="brand">Opportunity <span>Integrity</span> Engine</div>
+      <div class="navlinks">
+        <a href="#audit">Audit a listing</a>
+        <a href="#results">Ranked queue</a>
+        <a href="#method">How scoring works</a>
+        <a href="#business">Business case</a>
+      </div>
+    </nav>
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Job-search due diligence</div>
+        <h1>Should you apply, verify, or skip?</h1>
+        <p>Paste a job listing or upload your whole pipeline. Get a transparent trust score, the exact red flags, a referral-readiness checklist and a ranked apply queue — before you spend hours on a dead, duplicated or fee-charging listing.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#audit">Audit my listings</a>
+          <button class="btn btn-ghost" id="heroSample" type="button">See the sample audit</button>
+        </div>
+        <p class="hint" style="color:#bfdbfe">No login. No upload. Your listings are processed only in this browser tab.</p>
+      </div>
+      <aside class="case" aria-label="Verified case study">
+        <h2>Verified case study: one real pipeline</h2>
+        <p>Audited 27 Dec 2026 from the builder's own trackers. This is a case study, not a claim about all job listings.</p>
+        <div class="case-grid">
+          <div><strong>649</strong><span>listings audited</span></div>
+          <div><strong>369</strong><span>companies</span></div>
+          <div><strong>96.6%</strong><span>recorded no salary</span></div>
+          <div><strong>48.7%</strong><span>had no Job ID</span></div>
+          <div><strong>18</strong><span>expired or closed</span></div>
+          <div><strong>449</strong><span>apply · 182 verify · 18 skip</span></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="audit" aria-labelledby="auditTitle">
+    <h2 class="section" id="auditTitle">Audit listings against your rules</h2>
+    <p class="lede">Set your floor and preferences once. The engine checks fee traps, expiry, missing Job IDs, salary opacity, experience and degree stretch, location mismatch, duplicates and referral readiness.</p>
+    <div class="tool-grid">
+      <form class="card" id="prefsForm">
+        <h3 style="margin-top:0">Your rules</h3>
+        <label for="salaryFloor">Salary floor (LPA)</label>
+        <input id="salaryFloor" type="number" min="0" step="0.5" value="12">
+        <label for="locations">Preferred locations, best first</label>
+        <input id="locations" type="text" value="Bengaluru, Hyderabad, Remote">
+        <div class="hint">Comma-separated. Bengaluru and Bangalore are treated as the same city.</div>
+        <label for="experienceYears">Your years of experience</label>
+        <input id="experienceYears" type="number" min="0" max="40" step="0.5" value="0">
+        <label for="degreeKeywords">Your degree keywords</label>
+        <input id="degreeKeywords" type="text" value="physics, computer science, science, mathematics, statistics">
+        <label for="graduationDate">Graduation date (optional)</label>
+        <input id="graduationDate" type="date" value="2027-07-31">
+        <div class="privacy">
+          <div aria-hidden="true">🔒</div>
+          <div><strong>Private by design.</strong><br>Scoring runs locally in JavaScript. Nothing is sent to a server, stored in an account or tracked.</div>
+        </div>
+      </form>
+
+      <div class="card">
+        <div class="tabs" role="tablist" aria-label="Input method">
+          <button class="tab" type="button" role="tab" aria-selected="true" data-tab="paste">Paste one listing</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="csv">Upload / paste CSV</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="sample">Sample pipeline</button>
+        </div>
+
+        <div class="panel active" id="panel-paste" role="tabpanel">
+          <label for="listingText">Job listing text</label>
+          <textarea id="listingText" placeholder="Paste the full listing here — title, company, location, Job ID, link, salary, experience, deadline and description."></textarea>
+          <div class="actions">
+            <button class="btn btn-teal" id="auditPaste" type="button">Audit this listing</button>
+            <button class="btn btn-light" id="fillExample" type="button">Fill an example</button>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-csv" role="tabpanel">
+          <label for="csvFile">CSV file of listings</label>
+          <input id="csvFile" type="file" accept=".csv,text/csv">
+          <div class="hint">Recognised columns include company, title, location, type, job_id, link, status, referral_route, salary, experience, degree, deadline, posted_date and notes.</div>
+          <label for="csvText">…or paste CSV</label>
+          <textarea class="csv" id="csvText" placeholder="company,title,location,type,job_id,link,notes"></textarea>
+          <div class="actions">
+            <button class="btn btn-teal" id="auditCsv" type="button">Audit CSV</button>
+            <button class="btn btn-light" id="downloadTemplate" type="button">Download CSV template</button>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-sample" role="tabpanel">
+          <p>Five clearly labelled example listings: one clean, one missing its Job ID, one fee trap, one expired and below floor, and one exact duplicate.</p>
+          <div class="actions">
+            <button class="btn btn-teal" id="auditSample" type="button">Audit sample pipeline</button>
+          </div>
+        </div>
+        <p id="inputStatus" class="hint" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" aria-labelledby="resultsTitle" style="margin-top:42px">
+    <h2 class="section" id="resultsTitle">Ranked apply queue</h2>
+    <p class="lede" id="resultsLede">Sample results are shown first so you can see exactly how the product behaves.</p>
+    <div class="summary" id="summary" aria-live="polite"></div>
+    <div class="results-grid">
+      <div>
+        <div class="toolbar">
+          <input class="search" id="search" type="search" placeholder="Search company, title, location…" aria-label="Search results">
+          <button class="filter" type="button" data-filter="All" aria-pressed="true">All</button>
+          <button class="filter" type="button" data-filter="Apply" aria-pressed="false">Apply</button>
+          <button class="filter" type="button" data-filter="Verify first" aria-pressed="false">Verify</button>
+          <button class="filter" type="button" data-filter="Skip" aria-pressed="false">Skip</button>
+          <select id="sortBy" aria-label="Sort results" style="width:auto">
+            <option value="rank">Ranked queue</option>
+            <option value="score">Highest score</option>
+            <option value="deadline">Earliest deadline</option>
+          </select>
+        </div>
+        <div class="queue" id="queue"></div>
+        <div class="actions">
+          <button class="btn btn-teal" id="exportCsv" type="button">Export queue CSV</button>
+          <button class="btn btn-light" id="exportJson" type="button">Export JSON</button>
+          <button class="btn btn-light" id="exportReport" type="button">Export report (.md)</button>
+        </div>
+      </div>
+      <article class="card detail" id="detail" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <section id="method" style="margin-top:52px" aria-labelledby="methodTitle">
+    <h2 class="section" id="methodTitle">Transparent scoring, no black box</h2>
+    <p class="lede">Every listing starts at 100. Each finding deducts a fixed, published number of points and shows its reason. A fee trap, closed listing, ineligible status or exact duplicate forces <strong>Skip</strong>. Score 70+ with no hard blocker is <strong>Apply</strong>; below 70 is <strong>Verify first</strong>.</p>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Finding</th><th>Deduction</th><th>Why it matters</th></tr></thead>
+        <tbody>
+          <tr><td>Fee trap / closed / exact duplicate</td><td>−40, hard blocker</td><td>Protects money and time; legitimate employers do not charge candidates to apply.</td></tr>
+          <tr><td>Salary below your floor</td><td>−25</td><td>Prevents a long process ending in an offer you would reject.</td></tr>
+          <tr><td>Missing link / large experience stretch</td><td>−15</td><td>You cannot act, or eligibility is unlikely without proof.</td></tr>
+          <tr><td>Missing Job ID / generic link</td><td>−12</td><td>Referrals and official matching need a requisition identity.</td></tr>
+          <tr><td>Salary undisclosed / experience stretch</td><td>−8</td><td>Unknown pay and stretch roles need verification before effort.</td></tr>
+          <tr><td>Aggregator mirror / degree stretch / possible duplicate / location mismatch</td><td>−6</td><td>Source-of-truth, eligibility and fit risks.</td></tr>
+          <tr><td>Board copy / no date signal</td><td>−4</td><td>Freshness and authenticity are weaker than the official posting.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="three">
+      <div class="card"><h3>For job seekers</h3><p>Turn hundreds of saved links into a short, ranked queue. Know which three things to verify before applying and which listings to ignore.</p></div>
+      <div class="card"><h3>For referral helpers</h3><p>Check whether a request is actually actionable: official link, exact Job ID, location and one clear ask.</p></div>
+      <div class="card"><h3>For career teams</h3><p>Audit a shared opportunity board for stale, duplicated, fee-charging or salary-opaque listings before students waste time on them.</p></div>
+    </div>
+  </section>
+
+  <section id="business" style="margin-top:52px" aria-labelledby="businessTitle">
+    <h2 class="section" id="businessTitle">The business problem</h2>
+    <p class="lede">Job search has become an unaudited database problem. Candidates collect listings faster than they can verify them, while boards reward volume over trust. The cost is measurable: expired applications, fee scams, referral requests without Job IDs, and hours spent on roles below a salary floor or outside eligibility.</p>
+    <details>
+      <summary>Business model hypothesis (not a claim)</summary>
+      <p><strong>Hypothesis:</strong> a free private checker for individuals could later support paid team workspaces for universities, bootcamps, career coaches and employee-referral communities that need bulk board audits, deadline alerts and shared queues. No users, revenue or willingness-to-pay are claimed today; that must be validated with real users.</p>
+    </details>
+    <details>
+      <summary>What this product does not claim</summary>
+      <p>It does not fetch listing pages, guarantee that a role is genuine or live, predict hiring outcomes, or use a machine-learning model. A clean score means no problem was found in the supplied data. Always confirm on the employer's official posting before applying — and never pay to apply.</p>
+    </details>
+    <details>
+      <summary>How was the 649-listing case study produced?</summary>
+      <p>The Python engine in this repository audited the builder's two real tracker files (539 + 110 rows) on 27 December 2026. Salary, deadline, fee and experience signals were parsed from recorded notes with tested patterns, so “salary undisclosed” means no figure was recorded — not proof an employer published none.</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <strong>Opportunity Integrity Engine</strong> — built by Pratiksha Thakur.
+    <div>Private, client-side and open source. Audit first. Apply with evidence.</div>
+  </div>
+</footer>
+
+<script src="scoring.js"></script>
+<script>
+(function(){
+  "use strict";
+  const OI = window.OpportunityIntegrity;
+  const $ = function(id){ return document.getElementById(id); };
+  let audited = [];
+  let selectedRank = null;
+  let activeFilter = "All";
+  const checklistState = new Map();
+
+  function esc(value){
+    return String(value == null ? "" : value)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function config(){
+    return {
+      salaryFloorLpa: Number($("salaryFloor").value) || 0,
+      preferredLocations: $("locations").value.split(",").map(function(s){return s.trim();}).filter(Boolean),
+      experienceYears: Number($("experienceYears").value) || 0,
+      degreeKeywords: $("degreeKeywords").value.split(",").map(function(s){return s.trim();}).filter(Boolean),
+      graduationDate: $("graduationDate").value || null,
+      asOf: new Date().toISOString().slice(0,10)
+    };
+  }
+  function verdictClass(v){ return v === "Apply" ? "apply" : v === "Skip" ? "skip" : "verify"; }
+  function download(name, content, type){
+    const blob = new Blob([content], {type:type});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+  }
+  function runAudit(listings, label){
+    if(!listings.length){
+      $("inputStatus").textContent = "No listings found. Paste a listing, upload a CSV, or run the sample.";
+      return;
+    }
+    audited = OI.auditListings(listings, config());
+    selectedRank = audited[0].rank;
+    checklistState.clear();
+    $("resultsLede").textContent = label + " Ranked Apply first, then Verify, then Skip; within each verdict, preferred locations and higher scores come first.";
+    $("inputStatus").textContent = "Audited " + audited.length + " listing" + (audited.length === 1 ? "" : "s") + " locally in your browser.";
+    render();
+    document.getElementById("results").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  function visibleResults(){
+    const q = $("search").value.trim().toLowerCase();
+    let rows = audited.filter(function(a){
+      if(activeFilter !== "All" && a.verdict !== activeFilter) return false;
+      if(!q) return true;
+      return [a.listing.company,a.listing.title,a.listing.location,a.listing.jobId,a.verdict]
+        .join(" ").toLowerCase().includes(q);
+    });
+    const sort = $("sortBy").value;
+    if(sort === "score") rows = rows.slice().sort(function(a,b){return b.score-a.score;});
+    if(sort === "deadline") rows = rows.slice().sort(function(a,b){
+      return String(a.deadline || "9999").localeCompare(String(b.deadline || "9999"));
+    });
+    return rows;
+  }
+  function renderSummary(){
+    const s = OI.summarize(audited);
+    const items = [
+      [s.total, "listings audited"], [s.apply, "apply"], [s.verifyFirst, "verify first"],
+      [s.skip, "skip"], [s.averageScore + "/100", "average score"], [s.referralReady, "referral ready"]
+    ];
+    $("summary").innerHTML = items.map(function(item){
+      return '<div class="kpi"><strong>' + esc(item[0]) + '</strong><span>' + esc(item[1]) + '</span></div>';
+    }).join("");
+  }
+  function renderQueue(){
+    const rows = visibleResults();
+    if(!rows.length){
+      $("queue").innerHTML = '<div class="card empty">No listings match this filter.</div>';
+      return;
+    }
+    $("queue").innerHTML = rows.map(function(a){
+      const cls = verdictClass(a.verdict);
+      return '<button type="button" class="job' + (a.rank === selectedRank ? ' selected' : '') + '" data-rank="' + a.rank + '" aria-label="View details for ' + esc(a.listing.company) + ' ' + esc(a.listing.title) + '">'
+        + '<span class="score ' + cls + '">' + a.score + '</span>'
+        + '<span><h3>#' + a.rank + ' ' + esc(a.listing.company || "Unknown company") + ' — ' + esc(a.listing.title || "Untitled role") + '</h3>'
+        + '<p>' + esc(a.listing.location || "Location not recorded") + ' · Job ID: ' + esc(a.listing.jobId || "missing")
+        + (a.deadline ? ' · Deadline: ' + esc(a.deadline) : '')
+        + ' · ' + a.flags.length + ' flag' + (a.flags.length === 1 ? '' : 's') + '</p>'
+        + '<p>' + esc(a.referralReadiness) + '</p></span>'
+        + '<span class="badge ' + cls + '">' + esc(a.verdict) + ' · ' + esc(a.grade) + '</span>'
+        + '</button>';
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll(".job"), function(btn){
+      btn.addEventListener("click", function(){
+        selectedRank = Number(btn.getAttribute("data-rank"));
+        renderQueue(); renderDetail();
+      });
+    });
+  }
+  function renderDetail(){
+    const a = audited.find(function(x){ return x.rank === selectedRank; }) || audited[0];
+    if(!a){ $("detail").innerHTML = '<div class="empty">Run an audit to see listing details.</div>'; return; }
+    selectedRank = a.rank;
+    const cls = verdictClass(a.verdict);
+    const flags = a.flags.length ? a.flags.map(function(f){
+      return '<div class="flag' + (f.hardBlocker ? ' hard' : '') + '"><strong>'
+        + esc(f.code.replace(/_/g," ")) + ' (−' + f.deduction + ')' + (f.hardBlocker ? ' · hard blocker' : '')
+        + '</strong><span>' + esc(f.reason) + '</span></div>';
+    }).join("") : '<div class="flag" style="border-color:var(--green);background:#ecfdf5"><strong>No issues found</strong><span>No problem was found in the supplied data. Still confirm on the official posting.</span></div>';
+    const state = checklistState.get(a.rank) || a.referralChecklist.map(function(c){return c.done;});
+    const doneCount = state.filter(Boolean).length;
+    const checklist = a.referralChecklist.map(function(c,i){
+      return '<li><input type="checkbox" id="check-' + a.rank + '-' + i + '" data-check="' + i + '"' + (state[i] ? ' checked' : '') + '>'
+        + '<label for="check-' + a.rank + '-' + i + '" style="margin:0;font-weight:650">' + esc(c.label)
+        + '<small>' + esc(c.hint) + '</small></label></li>';
+    }).join("");
+    $("detail").innerHTML =
+      '<span class="badge ' + cls + '">' + esc(a.verdict) + '</span>'
+      + '<h3>' + esc(a.listing.company || "Unknown company") + '</h3>'
+      + '<p class="sub">' + esc(a.listing.title || "Untitled role") + ' · ' + esc(a.listing.location || "Location not recorded") + '</p>'
+      + '<strong>Integrity score: ' + a.score + '/100 (Grade ' + esc(a.grade) + ')</strong>'
+      + '<div class="meter" role="img" aria-label="Integrity score ' + a.score + ' out of 100"><div style="width:' + a.score + '%"></div></div>'
+      + '<p><strong>Salary:</strong> ' + esc(a.salaryState.replace(/_/g," "))
+      + (a.salary && a.salary.low !== null ? ' (' + esc(a.salary.low) + '–' + esc(a.salary.high) + ' LPA)' : '')
+      + '<br><strong>Deadline:</strong> ' + esc(a.deadline || "Not recorded")
+      + '<br><strong>Referral readiness:</strong> ' + esc(a.referralReadiness) + '</p>'
+      + (a.listing.link ? '<p><a href="' + esc(a.listing.link) + '" target="_blank" rel="noopener noreferrer">Open listing link</a></p>' : '')
+      + '<h4>Red flags and deductions</h4>' + flags
+      + '<h4>Next actions</h4><ul>' + a.nextActions.map(function(x){return '<li>' + esc(x) + '</li>';}).join("") + '</ul>'
+      + '<h4>Referral-readiness checklist (' + doneCount + '/' + state.length + ')</h4>'
+      + '<ul class="checklist">' + checklist + '</ul>';
+    Array.prototype.forEach.call(document.querySelectorAll("[data-check]"), function(box){
+      box.addEventListener("change", function(){
+        const next = state.slice();
+        next[Number(box.getAttribute("data-check"))] = box.checked;
+        checklistState.set(a.rank, next);
+        renderDetail();
+      });
+    });
+  }
+  function render(){ renderSummary(); renderQueue(); renderDetail(); }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(tab){
+    tab.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){
+        t.setAttribute("aria-selected", t === tab ? "true" : "false");
+      });
+      Array.prototype.forEach.call(document.querySelectorAll(".panel"), function(p){ p.classList.remove("active"); });
+      $("panel-" + tab.getAttribute("data-tab")).classList.add("active");
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".filter"), function(btn){
+    btn.addEventListener("click", function(){
+      activeFilter = btn.getAttribute("data-filter");
+      Array.prototype.forEach.call(document.querySelectorAll(".filter"), function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      renderQueue();
+    });
+  });
+  $("search").addEventListener("input", renderQueue);
+  $("sortBy").addEventListener("change", renderQueue);
+
+  $("auditPaste").addEventListener("click", function(){
+    const text = $("listingText").value.trim();
+    if(!text){ $("inputStatus").textContent = "Paste a job listing first."; return; }
+    runAudit([OI.parseListingText(text)], "One pasted listing audited.");
+  });
+  $("fillExample").addEventListener("click", function(){
+    $("listingText").value = [
+      "Associate Business Analyst",
+      "Example Fintech",
+      "Location: Bengaluru",
+      "Job ID: EF-2027-118",
+      "Link: https://example.com/careers/jobs/EF-2027-118",
+      "Salary: Rs13-17 LPA",
+      "Experience: 0-2 years",
+      "Education: Bachelor or master in any quantitative field",
+      "Deadline: 15 Jan 2027",
+      "Posted: 20 Dec 2026",
+      "Work with SQL, Python and dashboards. Referral route: linkedin-referral"
+    ].join("\n");
+  });
+  $("auditCsv").addEventListener("click", function(){
+    const file = $("csvFile").files[0];
+    if(file){
+      file.text().then(function(text){ runAudit(OI.parseCsv(text), "CSV file audited: " + file.name + "."); })
+        .catch(function(){ $("inputStatus").textContent = "Could not read that file. Try pasting the CSV instead."; });
+    } else if($("csvText").value.trim()){
+      runAudit(OI.parseCsv($("csvText").value), "Pasted CSV audited.");
+    } else {
+      $("inputStatus").textContent = "Choose a CSV file or paste CSV text first.";
+    }
+  });
+  $("downloadTemplate").addEventListener("click", function(){
+    download("opportunity-integrity-template.csv", OI.CSV_TEMPLATE, "text/csv");
+  });
+  function auditSample(){ runAudit(OI.SAMPLE_LISTINGS, "Sample pipeline audited."); }
+  $("auditSample").addEventListener("click", auditSample);
+  $("heroSample").addEventListener("click", auditSample);
+  $("exportCsv").addEventListener("click", function(){ download("opportunity-integrity-queue.csv", OI.toCsv(audited), "text/csv"); });
+  $("exportJson").addEventListener("click", function(){ download("opportunity-integrity-report.json", OI.toJson(audited, config()), "application/json"); });
+  $("exportReport").addEventListener("click", function(){ download("opportunity-integrity-report.md", OI.toMarkdown(audited, config()), "text/markdown"); });
+
+  // Show the sample immediately, without scrolling the visitor away from the hero.
+  audited = OI.auditListings(OI.SAMPLE_LISTINGS, config());
+  selectedRank = audited[0].rank;
+  render();
+})();
+</script>
+</body>
+</html>
